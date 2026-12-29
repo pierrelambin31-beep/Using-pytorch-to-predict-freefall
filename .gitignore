@@ -1,0 +1,7 @@
+# Environnement et caches Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Brouillon personnel
+Using-pytorch.ipynb
