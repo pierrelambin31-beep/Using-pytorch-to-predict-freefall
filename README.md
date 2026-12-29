@@ -1,43 +1,43 @@
-# Prédire une chute libre avec PyTorch
+# Predicting free fall with PyTorch
 
-> **Ceci est un exercice d'apprentissage**, pas un projet abouti. Le code peut être amélioré : voir [Limites et améliorations](#limites-et-améliorations).
+> **This is a learning exercise**, not a finished project. The code can be improved: see [Limitations and possible improvements](#limitations-and-possible-improvements).
 
-Le but est de comparer deux réseaux de neurones qui apprennent la hauteur `y(t)` d'un objet lancé vers le haut, à partir de 30 mesures bruitées prises entre 0 et 1,5 s :
+The goal is to compare two neural networks that learn the height `y(t)` of an object thrown upwards, from 30 noisy measurements taken between 0 and 1.5 s:
 
-- un **réseau sans physique** (MLP), entraîné uniquement sur les mesures ;
-- un **PINN** (*physics-informed neural network*), qui doit aussi respecter l'équation du mouvement `d²y/dt² = −g`.
+- a **network without physics** (MLP), trained on the measurements only;
+- a **PINN** (physics-informed neural network), which must also satisfy the equation of motion `d²y/dt² = −g`.
 
-Les mesures sont simulées avec `y(t) = h₀ + v₀t − ½gt²`, où `h₀ = 1,5 m`, `v₀ = 8 m/s` et `g = 9,81 m/s²`, plus un bruit gaussien d'écart-type 0,05 m.
+The measurements are simulated with `y(t) = h₀ + v₀t − ½gt²`, where `h₀ = 1.5 m`, `v₀ = 8 m/s` and `g = 9.81 m/s²`, plus Gaussian noise with a standard deviation of 0.05 m.
 
-## Résultats
+## Results
 
-| | Réseau sans physique | PINN |
+| | Network without physics | PINN |
 |---|---|---|
-| Erreur RMS sur la hauteur | 6,5 m (de 0 à 3 s) | 0,056 m (de 0 à 4 s) |
-| Écart maximal à −g, de 0 à 3 s | 16,2 m/s² | 0,23 m/s² |
+| RMS error on height | 6.5 m (0 to 3 s) | 0.056 m (0 to 4 s) |
+| Maximum deviation from −g, 0 to 3 s | 16.2 m/s² | 0.23 m/s² |
 
-Les deux réseaux suivent bien les mesures. Au-delà de 1,5 s, le réseau sans physique s'écarte de la solution exacte, alors que le PINN en reste proche.
+Both networks fit the measurements well. Beyond 1.5 s, the network without physics drifts away from the exact solution, while the PINN stays close to it.
 
-| Réseau sans physique | PINN |
+| Network without physics | PINN |
 |---|---|
-| ![Hauteur prédite par le réseau sans physique](mlp_freefall.png) | ![Hauteur prédite par le PINN](pinn_freefall.png) |
-| ![Accélération prédite par le réseau sans physique](mlp_freefall_acceleration.png) | ![Accélération prédite par le PINN](pinn_freefall_acceleration.png) |
+| ![Height predicted by the network without physics](mlp_freefall.png) | ![Height predicted by the PINN](pinn_freefall.png) |
+| ![Acceleration predicted by the network without physics](mlp_freefall_acceleration.png) | ![Acceleration predicted by the PINN](pinn_freefall_acceleration.png) |
 
-## Lancer les notebooks
+## Running the notebooks
 
-Il faut Python 3.15 ou plus récent et [uv](https://docs.astral.sh/uv/).
+You need Python 3.15 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
 ```
 
-Ouvrez ensuite `simpleMLP.ipynb` ou `simplePINN.ipynb` avec le noyau de l'environnement `.venv`, par exemple dans VS Code.
+Then open `simpleMLP.ipynb` or `simplePINN.ipynb` with the kernel from the `.venv` environment, for example in VS Code.
 
-## Limites et améliorations
+## Limitations and possible improvements
 
-- **La comparaison n'est pas équitable.** Le MLP est entraîné par descente de gradient simple pendant 1 000 itérations, le PINN avec Adam pendant 10 000. Il faudrait le même optimiseur et le même nombre d'itérations.
-- **Le PINN n'extrapole pas librement.** L'équation lui est imposée jusqu'à 4 s, donc sur tout l'intervalle où il est évalué.
-- **Les erreurs RMS portent sur des durées différentes** (3 s et 4 s). Il faudrait aussi séparer la zone avec mesures de la zone sans mesures.
-- **Une seule graine aléatoire est testée.** Plusieurs essais donneraient une idée de la variabilité.
-- **Le poids du terme physique** (`lam = 0,15`) n'a pas fait l'objet d'une étude.
-- **Du code est répété** entre les notebooks : données, réseau et calcul des dérivées.
+- **The comparison is not fair.** The MLP is trained with plain gradient descent for 1,000 iterations, the PINN with Adam for 10,000. Both should use the same optimizer and number of iterations.
+- **The PINN does not extrapolate freely.** The equation is enforced up to 4 s, so over the whole range where it is evaluated.
+- **The RMS errors cover different durations** (3 s and 4 s). The ranges with and without measurements should also be reported separately.
+- **Only one random seed is tested.** Several runs would show how much the results vary.
+- **The weight of the physics term** (`lam = 0.15`) has not been studied.
+- **Some code is duplicated** between the notebooks: data, network and derivatives.
