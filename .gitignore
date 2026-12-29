@@ -1,7 +1,7 @@
-# Environnement et caches Python
+# Python environment and caches
 .venv/
 __pycache__/
 .ipynb_checkpoints/
 
-# Brouillon personnel
+# Personal scratch notebook
 Using-pytorch.ipynb
